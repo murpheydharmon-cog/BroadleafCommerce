@@ -18,9 +18,9 @@
   -->
 
 <entity-mappings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                 xmlns="http://java.sun.com/xml/ns/persistence/orm"
-                 xsi:schemaLocation="http://java.sun.com/xml/ns/persistence/orm http://java.sun.com/xml/ns/persistence/orm_2_0.xsd"
-                 version="2.0">
+                 xmlns="https://jakarta.ee/xml/ns/persistence/orm"
+                 xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence/orm https://jakarta.ee/xml/ns/persistence/orm_3_2.xsd"
+                 version="3.2">
 
 
     <named-query name="BC_READ_BY_INCOMING_URL">

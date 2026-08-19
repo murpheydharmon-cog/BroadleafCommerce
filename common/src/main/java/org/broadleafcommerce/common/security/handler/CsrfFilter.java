@@ -24,8 +24,7 @@ import org.broadleafcommerce.common.exception.ServiceException;
 import org.broadleafcommerce.common.security.service.ExploitProtectionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
-import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.GenericFilterBean;
 
 import java.io.IOException;
@@ -41,12 +40,12 @@ import jakarta.servlet.http.HttpServletResponse;
 /**
  * Checks the validity of the CSRF token on every POST request.
  * You can inject excluded Request URI patterns to bypass this filter.
- * This filter uses the AntPathRequestMatcher which compares a pre-defined ant-style pattern against the URL
+ * This filter uses Spring's AntPathMatcher to compare a pre-defined ant-style pattern against the URL
  * ({@code servletPath + pathInfo}) of an {@code HttpServletRequest}.
  * This allows you to use wildcard matching as well, for example {@code /**} or {@code **}
  *
  * @author Andre Azzolini (apazzolini)
- * @see AntPathRequestMatcher
+ * @see AntPathMatcher
  * @deprecated Use {@link SecurityFilter} instead
  */
 @Deprecated
@@ -68,8 +67,8 @@ public class CsrfFilter extends GenericFilterBean {
         boolean excludedRequestFound = false;
         if (excludedRequestPatterns != null && excludedRequestPatterns.size() > 0) {
             for (String pattern : excludedRequestPatterns) {
-                RequestMatcher matcher = new AntPathRequestMatcher(pattern);
-                if (matcher.matches(request)) {
+                AntPathMatcher matcher = new AntPathMatcher();
+                if (matcher.match(pattern, request.getServletPath() + (request.getPathInfo() == null ? "" : request.getPathInfo()))) {
                     excludedRequestFound = true;
                     break;
                 }

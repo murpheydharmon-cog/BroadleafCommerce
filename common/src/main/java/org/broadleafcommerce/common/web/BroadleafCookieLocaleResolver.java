@@ -22,7 +22,7 @@ import org.broadleafcommerce.common.locale.service.LocaleService;
 import org.springframework.web.servlet.i18n.CookieLocaleResolver;
 
 import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
+import jakarta.annotation.PostConstruct;
 
 /**
  * Specific Spring component to override the default behavior of {@link CookieLocaleResolver} so that the default Broadleaf
@@ -37,18 +37,20 @@ public class BroadleafCookieLocaleResolver extends CookieLocaleResolver {
     @Resource(name = "blLocaleService")
     private LocaleService localeService;
 
-    @Override
-    protected java.util.Locale determineDefaultLocale(HttpServletRequest request) {
-        java.util.Locale defaultLocale = getDefaultLocale();
-        if (defaultLocale == null) {
-            Locale defaultBroadleafLocale = localeService.findDefaultLocale();
-            if (defaultBroadleafLocale == null) {
-                return super.determineDefaultLocale(request);
-            } else {
-                return BroadleafRequestContext.convertLocaleToJavaLocale(defaultBroadleafLocale);
+    @PostConstruct
+    protected void configureDefaultLocaleFunction() {
+        setDefaultLocaleFunction(request -> {
+            java.util.Locale defaultLocale = getDefaultLocale();
+            if (defaultLocale == null) {
+                Locale defaultBroadleafLocale = localeService.findDefaultLocale();
+                if (defaultBroadleafLocale == null) {
+                    return request.getLocale();
+                } else {
+                    return BroadleafRequestContext.convertLocaleToJavaLocale(defaultBroadleafLocale);
+                }
             }
-        }
-        return defaultLocale;
+            return defaultLocale;
+        });
     }
 
 }

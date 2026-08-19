@@ -33,7 +33,6 @@ import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.Parameter;
-import org.hibernate.annotations.Type;
 
 import java.io.Serial;
 import java.math.BigDecimal;
@@ -94,7 +93,6 @@ public class SkuFeeImpl implements SkuFee {
     protected Boolean taxable = Boolean.FALSE;
 
     @Lob
-    @Type(type = "org.hibernate.type.MaterializedClobType")
     @Column(name = "EXPRESSION", length = Integer.MAX_VALUE - 1)
     protected String expression;
 

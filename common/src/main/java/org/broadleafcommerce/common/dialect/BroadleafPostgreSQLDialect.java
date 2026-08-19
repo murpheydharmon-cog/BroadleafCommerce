@@ -20,6 +20,7 @@ package org.broadleafcommerce.common.dialect;
 import org.hibernate.boot.model.TypeContributions;
 import org.hibernate.dialect.PostgreSQLDialect;
 import org.hibernate.service.ServiceRegistry;
+import org.hibernate.type.SqlTypes;
 import org.hibernate.type.descriptor.jdbc.ClobJdbcType;
 
 /**
@@ -29,6 +30,14 @@ import org.hibernate.type.descriptor.jdbc.ClobJdbcType;
  *
  */
 public class BroadleafPostgreSQLDialect extends PostgreSQLDialect {
+
+    @Override
+    protected String columnType(int sqlTypeCode) {
+        if (sqlTypeCode == SqlTypes.CLOB) {
+            return "text";
+        }
+        return super.columnType(sqlTypeCode);
+    }
 
     @Override
     public void contributeTypes(TypeContributions typeContributions, ServiceRegistry serviceRegistry) {

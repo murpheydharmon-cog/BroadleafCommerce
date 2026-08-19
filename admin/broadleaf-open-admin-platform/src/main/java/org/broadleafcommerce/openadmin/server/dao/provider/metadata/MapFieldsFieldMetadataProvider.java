@@ -122,9 +122,7 @@ public class MapFieldsFieldMetadataProvider extends DefaultFieldMetadataProvider
         if (!canHandleFieldForTypeMetadata(addMetadataFromFieldTypeRequest, metadata)) {
             return MetadataProviderResponse.NOT_HANDLED;
         }
-        SessionFactoryImplementor sessionFactory = (SessionFactoryImplementor) addMetadataFromFieldTypeRequest
-                .getDynamicEntityDao().getStandardEntityManager().unwrap(Session.class).getSessionFactory();
-        TypeConfiguration typeConfiguration = sessionFactory.getTypeConfiguration();
+        TypeConfiguration typeConfiguration = null;
         //look for any map field metadata that was previously added for the requested field
         for (Map.Entry<String, FieldMetadata> entry : addMetadataFromFieldTypeRequest.getPresentationAttributes().entrySet()) {
             if (entry.getKey().startsWith(addMetadataFromFieldTypeRequest.getRequestedPropertyName() + FieldManager.MAPFIELDSEPARATOR)) {
@@ -132,12 +130,22 @@ public class MapFieldsFieldMetadataProvider extends DefaultFieldMetadataProvider
                 //first, check if an explicit type was declared
                 String valueClass = ((BasicFieldMetadata) entry.getValue()).getMapFieldValueClass();
                 if (valueClass != null) {
+                    if (typeConfiguration == null) {
+                        SessionFactoryImplementor sessionFactory = (SessionFactoryImplementor) addMetadataFromFieldTypeRequest
+                                .getDynamicEntityDao().getStandardEntityManager().unwrap(Session.class).getSessionFactory();
+                        typeConfiguration = sessionFactory.getTypeConfiguration();
+                    }
                     myType = new ManyToOneType(typeConfiguration, valueClass);
                 }
                 if (myType == null) {
                     SupportedFieldType fieldType = ((BasicFieldMetadata) entry.getValue()).getExplicitFieldType();
                     Class<?> basicJavaType = getBasicJavaType(fieldType);
                     if (basicJavaType != null) {
+                        if (typeConfiguration == null) {
+                            SessionFactoryImplementor sessionFactory = (SessionFactoryImplementor) addMetadataFromFieldTypeRequest
+                                    .getDynamicEntityDao().getStandardEntityManager().unwrap(Session.class).getSessionFactory();
+                            typeConfiguration = sessionFactory.getTypeConfiguration();
+                        }
                         myType = typeConfiguration.getBasicTypeForJavaType(basicJavaType);
                     }
                 }
@@ -148,6 +156,11 @@ public class MapFieldsFieldMetadataProvider extends DefaultFieldMetadataProvider
                         Class<?> clazz = (Class<?>) pType.getActualTypeArguments()[1];
                         Class<?>[] entities = addMetadataFromFieldTypeRequest.getDynamicEntityDao().getAllPolymorphicEntitiesFromCeiling(clazz);
                         if (!ArrayUtils.isEmpty(entities)) {
+                            if (typeConfiguration == null) {
+                                SessionFactoryImplementor sessionFactory = (SessionFactoryImplementor) addMetadataFromFieldTypeRequest
+                                        .getDynamicEntityDao().getStandardEntityManager().unwrap(Session.class).getSessionFactory();
+                                typeConfiguration = sessionFactory.getTypeConfiguration();
+                            }
                             myType = new ManyToOneType(typeConfiguration, entities[entities.length - 1].getName());
                         }
                     }

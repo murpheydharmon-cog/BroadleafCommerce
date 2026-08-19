@@ -151,6 +151,10 @@ public class MergePersistenceUnitManager extends DefaultPersistenceUnitManager {
 
     protected MutablePersistenceUnitInfo getMergedUnit(String persistenceUnitName, MutablePersistenceUnitInfo newPU) {
         if (!mergedPus.containsKey(persistenceUnitName)) {
+            if (!(newPU instanceof SpringPersistenceUnitInfo)) {
+                throw new IllegalStateException("Merged persistence unit " + persistenceUnitName
+                        + " is not a SpringPersistenceUnitInfo");
+            }
             mergedPus.put(persistenceUnitName, newPU);
         }
         return mergedPus.get(persistenceUnitName);
@@ -489,10 +493,6 @@ public class MergePersistenceUnitManager extends DefaultPersistenceUnitManager {
         if (pui == null) {
             return null;
         }
-        if (!(pui instanceof SpringPersistenceUnitInfo)) {
-            throw new IllegalStateException("Merged persistence unit " + persistenceUnitName
-                    + " is not a SpringPersistenceUnitInfo");
-        }
         return ((SpringPersistenceUnitInfo) pui).asStandardPersistenceUnitInfo();
     }
 
@@ -505,10 +505,6 @@ public class MergePersistenceUnitManager extends DefaultPersistenceUnitManager {
     }
 
     protected void addTransformer(MutablePersistenceUnitInfo pui, BroadleafClassTransformer transformer) {
-        if (!(pui instanceof SpringPersistenceUnitInfo)) {
-            throw new IllegalStateException("Merged persistence unit " + pui.getPersistenceUnitName()
-                    + " is not a SpringPersistenceUnitInfo");
-        }
         ((SpringPersistenceUnitInfo) pui).addTransformer(transformer);
     }
 

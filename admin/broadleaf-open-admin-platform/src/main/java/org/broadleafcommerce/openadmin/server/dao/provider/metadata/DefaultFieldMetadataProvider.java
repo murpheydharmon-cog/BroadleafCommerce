@@ -176,11 +176,9 @@ public class DefaultFieldMetadataProvider extends BasicFieldMetadataProvider {
             Column column = null;
             for (Property property : addMetadataFromMappingDataRequest.getComponentProperties()) {
                 if (property.getName().equals(addMetadataFromMappingDataRequest.getPropertyName())) {
-                    for (Selectable selectable : property.getSelectables()) {
-                        if (selectable instanceof Column) {
-                            column = (Column) selectable;
-                            break;
-                        }
+                    if (property.getSelectables() != null && !property.getSelectables().isEmpty()
+                            && property.getSelectables().get(0) instanceof Column) {
+                        column = (Column) property.getSelectables().get(0);
                     }
                     break;
                 }

@@ -43,7 +43,9 @@ import java.util.Properties;
 import javax.sql.DataSource;
 
 /**
- * Marketplace spring boot integration test config
+ * Marketplace Spring Boot integration test config. Boot 4's bean-override infrastructure does not register an eager
+ * Mockito post-processor for tests without override annotations, so no no-op stand-in is needed and Mockito support is
+ * not suppressed.
  * 
  * @author Jeff Fischer
  */

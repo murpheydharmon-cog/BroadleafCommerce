@@ -307,7 +307,7 @@ public class TransactionLifecycleMonitor implements BroadleafApplicationListener
         }
         fixed = fixed.trim();
 
-        return CompressedItem.decompress(Base64.getDecoder().decode(fixed.getBytes()));
+        return CompressedItem.decompress(Base64.getMimeDecoder().decode(fixed.getBytes()));
     }
 
     public long getLoggingThreshold() {

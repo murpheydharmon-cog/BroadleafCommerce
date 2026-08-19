@@ -19,6 +19,7 @@ package org.broadleafcommerce.common.dialect;
 
 import org.hibernate.boot.model.TypeContributions;
 import org.hibernate.dialect.PostgreSQLDialect;
+import org.hibernate.engine.jdbc.dialect.spi.DialectResolutionInfo;
 import org.hibernate.service.ServiceRegistry;
 import org.hibernate.type.SqlTypes;
 import org.hibernate.type.descriptor.jdbc.ClobJdbcType;
@@ -30,6 +31,14 @@ import org.hibernate.type.descriptor.jdbc.ClobJdbcType;
  *
  */
 public class BroadleafPostgreSQLDialect extends PostgreSQLDialect {
+
+    public BroadleafPostgreSQLDialect() {
+        super();
+    }
+
+    public BroadleafPostgreSQLDialect(DialectResolutionInfo info) {
+        super(info);
+    }
 
     @Override
     protected String columnType(int sqlTypeCode) {

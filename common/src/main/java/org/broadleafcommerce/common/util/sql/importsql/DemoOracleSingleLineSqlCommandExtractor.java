@@ -55,7 +55,7 @@ public class DemoOracleSingleLineSqlCommandExtractor extends SingleLineSqlScript
             LOGGER.support("Converting hibernate.hbm2ddl.import_files sql statements for compatibility with Oracle");
         }
 
-        List<String> statements = super.extractCommands(reader, dialect);
+        List<String> statements = new ArrayList<>(super.extractCommands(reader, dialect));
         handleBooleans(statements);
 
         //remove Oracle incompatible - multi-row inserts

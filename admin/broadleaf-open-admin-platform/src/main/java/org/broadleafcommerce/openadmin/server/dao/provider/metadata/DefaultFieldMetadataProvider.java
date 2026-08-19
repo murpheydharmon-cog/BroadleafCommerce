@@ -39,11 +39,11 @@ import org.broadleafcommerce.openadmin.server.dao.provider.metadata.request.Over
 import org.broadleafcommerce.openadmin.server.service.type.MetadataProviderResponse;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.engine.jdbc.Size;
-import org.hibernate.engine.spi.Mapping;
+import org.hibernate.Length;
 import org.hibernate.mapping.Column;
 import org.hibernate.mapping.PersistentClass;
 import org.hibernate.mapping.Property;
+import org.hibernate.mapping.Selectable;
 import org.hibernate.type.Type;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -66,6 +66,9 @@ import jakarta.persistence.EntityManager;
 public class DefaultFieldMetadataProvider extends BasicFieldMetadataProvider {
 
     private static final Log LOG = LogFactory.getLog(DefaultFieldMetadataProvider.class);
+    // Defaults carried forward from Hibernate 5's Column.DEFAULT_PRECISION and Column.DEFAULT_SCALE.
+    private static final int DEFAULT_PRECISION = 19;
+    private static final int DEFAULT_SCALE = 2;
 
     @Resource(name = "blDialectHelper")
     protected DialectHelper dialectHelper;
@@ -173,17 +176,20 @@ public class DefaultFieldMetadataProvider extends BasicFieldMetadataProvider {
             Column column = null;
             for (Property property : addMetadataFromMappingDataRequest.getComponentProperties()) {
                 if (property.getName().equals(addMetadataFromMappingDataRequest.getPropertyName())) {
-                    Object columnObject = property.getColumnIterator().next();
-                    if (columnObject instanceof Column) {
-                        column = (Column) columnObject;
+                    for (Selectable selectable : property.getSelectables()) {
+                        if (selectable instanceof Column) {
+                            column = (Column) selectable;
+                            break;
+                        }
                     }
                     break;
                 }
             }
             if (column != null) {
-                fieldMetadata.setLength(column.getLength());
-                fieldMetadata.setScale(column.getScale());
-                fieldMetadata.setPrecision(column.getPrecision());
+                Long length = column.getLength();
+                fieldMetadata.setLength(length == null ? Length.DEFAULT : length.intValue());
+                fieldMetadata.setScale(column.getScale() == null ? DEFAULT_SCALE : column.getScale());
+                fieldMetadata.setPrecision(column.getPrecision() == null ? DEFAULT_PRECISION : column.getPrecision());
                 fieldMetadata.setRequired(!column.isNullable());
                 fieldMetadata.setUnique(column.isUnique());
             }

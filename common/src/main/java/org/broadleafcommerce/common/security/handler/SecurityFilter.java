@@ -54,6 +54,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityFilter extends OncePerRequestFilter {
 
     protected static final Log LOG = LogFactory.getLog(SecurityFilter.class);
+    protected static final AntPathMatcher ANT_PATH_MATCHER = new AntPathMatcher();
 
     @Autowired
     @Qualifier("blStaleStateProtectionService")
@@ -71,8 +72,7 @@ public class SecurityFilter extends OncePerRequestFilter {
         boolean excludedRequestFound = false;
         if (excludedRequestPatterns != null && excludedRequestPatterns.size() > 0) {
             for (String pattern : excludedRequestPatterns) {
-                AntPathMatcher matcher = new AntPathMatcher();
-                if (matcher.match(pattern, request.getServletPath() + (request.getPathInfo() == null ? "" : request.getPathInfo()))) {
+                if (ANT_PATH_MATCHER.match(pattern, request.getServletPath() + (request.getPathInfo() == null ? "" : request.getPathInfo()))) {
                     excludedRequestFound = true;
                     break;
                 }

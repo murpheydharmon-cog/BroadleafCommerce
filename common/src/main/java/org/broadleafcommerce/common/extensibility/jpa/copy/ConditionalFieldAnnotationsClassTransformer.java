@@ -24,7 +24,6 @@ import org.broadleafcommerce.common.weave.ConditionalFieldAnnotationCopyTransfor
 import org.broadleafcommerce.common.weave.ConditionalFieldAnnotationCopyTransformersManager;
 
 import java.io.ByteArrayInputStream;
-import java.lang.instrument.IllegalClassFormatException;
 import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.Properties;
@@ -164,10 +163,9 @@ public class ConditionalFieldAnnotationsClassTransformer extends AbstractClassTr
 
             return clazz.toBytecode();
         } catch (ClassCircularityError error) {
-            error.printStackTrace();
             throw error;
         } catch (Exception e) {
-            throw new RuntimeException(new IllegalClassFormatException("Unable to transform class"));
+            throw new RuntimeException("Unable to transform class", e);
         } finally {
             if (clazz != null) {
                 try {

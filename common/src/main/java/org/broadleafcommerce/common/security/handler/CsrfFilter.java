@@ -52,6 +52,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class CsrfFilter extends GenericFilterBean {
 
     protected static final Log LOG = LogFactory.getLog(CsrfFilter.class);
+    protected static final AntPathMatcher ANT_PATH_MATCHER = new AntPathMatcher();
 
     @Autowired
     @Qualifier("blExploitProtectionService")
@@ -67,8 +68,7 @@ public class CsrfFilter extends GenericFilterBean {
         boolean excludedRequestFound = false;
         if (excludedRequestPatterns != null && excludedRequestPatterns.size() > 0) {
             for (String pattern : excludedRequestPatterns) {
-                AntPathMatcher matcher = new AntPathMatcher();
-                if (matcher.match(pattern, request.getServletPath() + (request.getPathInfo() == null ? "" : request.getPathInfo()))) {
+                if (ANT_PATH_MATCHER.match(pattern, request.getServletPath() + (request.getPathInfo() == null ? "" : request.getPathInfo()))) {
                     excludedRequestFound = true;
                     break;
                 }

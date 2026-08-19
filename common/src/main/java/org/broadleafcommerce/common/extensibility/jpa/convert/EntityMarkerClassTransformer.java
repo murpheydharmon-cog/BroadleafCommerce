@@ -25,7 +25,6 @@ import org.broadleafcommerce.common.extensibility.jpa.copy.DirectCopyIgnorePatte
 
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
-import java.lang.instrument.IllegalClassFormatException;
 import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -103,7 +102,7 @@ public class EntityMarkerClassTransformer extends AbstractClassTransformer imple
             }
         } catch (Exception e) {
             LOG.error("An error has occurred ", e);
-            throw new RuntimeException(new IllegalClassFormatException("Unable to mark " + convertedClassName + " as transformed."));
+            throw new RuntimeException("Unable to mark " + convertedClassName + " as transformed.", e);
         }
 
         // We don't need to transform anything, so we'll return null

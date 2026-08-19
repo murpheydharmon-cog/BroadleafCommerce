@@ -84,7 +84,7 @@ public class UpdateExecutor {
             int counter = 1;
             if (!ArrayUtils.isEmpty(params)) {
                 for (Object param : params) {
-                    query.setParameter(counter, param, (jakarta.persistence.metamodel.Type) types[counter - 1]);
+                    bindTypedParameter(query, counter, param, types[counter - 1]);
                     counter++;
                 }
             }
@@ -131,7 +131,7 @@ public class UpdateExecutor {
             int counter = 1;
             if (!ArrayUtils.isEmpty(params)) {
                 for (Object param : params) {
-                    query.setParameter(counter, param, (jakarta.persistence.metamodel.Type) types[counter - 1]);
+                    bindTypedParameter(query, counter, param, types[counter - 1]);
                     counter++;
                 }
             }
@@ -169,6 +169,11 @@ public class UpdateExecutor {
         if (timestampsCache != null) {
             timestampsCache.invalidate(new String[]{tableName}, session);
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <P> void bindTypedParameter(NativeQuery<?> query, int position, Object value, BindableType<P> type) {
+        query.setParameter(position, (P) value, type);
     }
 
     /**

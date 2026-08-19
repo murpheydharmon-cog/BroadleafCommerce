@@ -28,7 +28,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
-import java.lang.instrument.IllegalClassFormatException;
 import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -173,9 +172,8 @@ public class SingleTableInheritanceClassTransformer extends AbstractClassTransfo
 
                 return bos.toByteArray();
             } catch (Exception ex) {
-                ex.printStackTrace();
-                throw new RuntimeException(new IllegalClassFormatException("Unable to convert " + convertedClassName
-                        + " to a SingleTable inheritance strategy: " + ex.getMessage()));
+                throw new RuntimeException("Unable to convert " + convertedClassName
+                        + " to a SingleTable inheritance strategy: " + ex.getMessage(), ex);
             }
         } else {
             return null;

@@ -24,7 +24,6 @@ import org.broadleafcommerce.common.logging.SupportLogManager;
 import org.broadleafcommerce.common.logging.SupportLogger;
 
 import java.io.ByteArrayInputStream;
-import java.lang.instrument.IllegalClassFormatException;
 import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -137,7 +136,7 @@ public class AnnotationsCopyClassTransformer implements BroadleafClassTransforme
                         xformKey, StringUtils.join(xformVals, ",")));
                 return clazz.toBytecode();
             } catch (Exception e) {
-                throw new RuntimeException(new IllegalClassFormatException("Unable to transform class"));
+                throw new RuntimeException("Unable to transform class", e);
             } finally {
                 if (clazz != null) {
                     clazz.detach();

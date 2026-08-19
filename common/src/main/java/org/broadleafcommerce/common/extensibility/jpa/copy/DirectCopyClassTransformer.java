@@ -28,7 +28,6 @@ import org.broadleafcommerce.common.weave.ConditionalDirectCopyTransformMemberDt
 import org.broadleafcommerce.common.weave.ConditionalDirectCopyTransformersManager;
 
 import java.io.ByteArrayInputStream;
-import java.lang.instrument.IllegalClassFormatException;
 import java.security.ProtectionDomain;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -330,10 +329,9 @@ public class DirectCopyClassTransformer extends AbstractClassTransformer impleme
                 return clazz.toBytecode();
             }
         } catch (ClassCircularityError error) {
-            error.printStackTrace();
             throw error;
         } catch (Exception e) {
-            throw new RuntimeException(new IllegalClassFormatException("Unable to transform class"));
+            throw new RuntimeException("Unable to transform class", e);
         } finally {
             if (clazz != null) {
                 try {

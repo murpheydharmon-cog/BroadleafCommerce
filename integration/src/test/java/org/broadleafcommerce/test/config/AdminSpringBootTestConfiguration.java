@@ -26,7 +26,6 @@ import org.broadleafcommerce.test.helper.AdminTestHelper;
 import org.broadleafcommerce.test.helper.TestAdminRequestFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.MapFactoryBean;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -44,17 +43,14 @@ import java.util.Properties;
 import javax.sql.DataSource;
 
 /**
- * Marketplace spring boot integration test config
+ * Marketplace Spring Boot integration test config. Boot 4's bean-override infrastructure does not register an eager
+ * Mockito post-processor for tests without override annotations, so no no-op stand-in is needed and Mockito support is
+ * not suppressed.
  * 
  * @author Jeff Fischer
  */
 @TestConfiguration
 public class AdminSpringBootTestConfiguration {
-
-    @Bean(name = "org.springframework.boot.test.mock.mockito.MockitoPostProcessor")
-    public static BeanFactoryPostProcessor mockitoNoOp() {
-        return new NoOpMockitoPostProcessor();
-    }
 
     @Autowired
     @Qualifier("webDS")

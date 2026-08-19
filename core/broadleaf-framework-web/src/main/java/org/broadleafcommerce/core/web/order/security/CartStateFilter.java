@@ -30,8 +30,7 @@ import org.broadleafcommerce.core.web.order.CartState;
 import org.broadleafcommerce.core.web.order.security.exception.OrderLockAcquisitionFailureException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
-import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.util.AntPathMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.ServletWebRequest;
 
@@ -65,6 +64,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class CartStateFilter extends AbstractIgnorableOncePerRequestFilter {
 
     protected static final Log LOG = LogFactory.getLog(CartStateFilter.class);
+    protected static final AntPathMatcher ANT_PATH_MATCHER = new AntPathMatcher();
 
     @Autowired
     @Qualifier("blCartStateRequestProcessor")
@@ -139,7 +139,7 @@ public class CartStateFilter extends AbstractIgnorableOncePerRequestFilter {
 
     /**
      * By default, all POST requests that are not matched by the {@link #getExcludedOrderLockRequestPatterns()} list
-     * (using the {@link AntPathRequestMatcher}) will be marked as requiring a lock on the Order.
+     * (using Ant-style path matching) will be marked as requiring a lock on the Order.
      *
      * @param req
      * @return whether or not the current request requires a lock on the order
@@ -161,8 +161,9 @@ public class CartStateFilter extends AbstractIgnorableOncePerRequestFilter {
 
         if (excludedOrderLockRequestPatterns != null && excludedOrderLockRequestPatterns.size() > 0) {
             for (String pattern : excludedOrderLockRequestPatterns) {
-                RequestMatcher matcher = new AntPathRequestMatcher(pattern);
-                if (matcher.matches(request)) {
+                String requestPath = request.getServletPath()
+                        + (request.getPathInfo() == null ? "" : request.getPathInfo());
+                if (ANT_PATH_MATCHER.match(pattern, requestPath)) {
                     return false;
                 }
             }

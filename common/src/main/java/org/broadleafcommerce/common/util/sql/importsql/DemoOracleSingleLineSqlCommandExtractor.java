@@ -19,7 +19,8 @@ package org.broadleafcommerce.common.util.sql.importsql;
 
 import org.broadleafcommerce.common.logging.SupportLogManager;
 import org.broadleafcommerce.common.logging.SupportLogger;
-import org.hibernate.tool.hbm2ddl.SingleLineSqlCommandExtractor;
+import org.hibernate.dialect.Dialect;
+import org.hibernate.tool.schema.internal.script.SingleLineSqlScriptExtractor;
 
 import java.io.Reader;
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ import java.util.regex.Pattern;
  *
  * @author Jeff Fischer
  */
-public class DemoOracleSingleLineSqlCommandExtractor extends SingleLineSqlCommandExtractor {
+public class DemoOracleSingleLineSqlCommandExtractor extends SingleLineSqlScriptExtractor {
 
     public static final String TRUE = "1";
     public static final String FALSE = "0";
@@ -48,19 +49,19 @@ public class DemoOracleSingleLineSqlCommandExtractor extends SingleLineSqlComman
     protected boolean alreadyRun = false;
 
     @Override
-    public String[] extractCommands(Reader reader) {
+    public List<String> extractCommands(Reader reader, Dialect dialect) {
         if (!alreadyRun) {
             alreadyRun = true;
             LOGGER.support("Converting hibernate.hbm2ddl.import_files sql statements for compatibility with Oracle");
         }
 
-        String[] statements = super.extractCommands(reader);
+        List<String> statements = new ArrayList<>(super.extractCommands(reader, dialect));
         handleBooleans(statements);
 
         //remove Oracle incompatible - multi-row inserts
-        List<String> stringList = new ArrayList<String>(Arrays.asList(statements)); //Arrays.asList is immutable
+        List<String> stringList = new ArrayList<>(statements);
         int j = 0;
-        for (String statement : statements) {
+        for (String statement : new ArrayList<>(statements)) {
             if (statement.matches(".*[)]\\s*[,].*")) {
                 int pos = statement.toUpperCase().indexOf("VALUES ") + "VALUES ".length();
                 String prefix = statement.substring(0, pos);
@@ -87,9 +88,9 @@ public class DemoOracleSingleLineSqlCommandExtractor extends SingleLineSqlComman
 
         //Address raw string dates, if any, for Oracle
         Pattern pattern = Pattern.compile(TIMESTAMPMATCH);
-        statements = stringList.toArray(new String[stringList.size()]);
-        for (int x=0; x<statements.length; x++) {
-            String statement = statements[x];
+        statements = stringList;
+        for (int x=0; x<statements.size(); x++) {
+            String statement = statements.get(x);
             Matcher matcher = pattern.matcher(statement);
             while (matcher.find()) {
                 String date = matcher.group(1);
@@ -113,30 +114,30 @@ public class DemoOracleSingleLineSqlCommandExtractor extends SingleLineSqlComman
             // replace double backslashes with single, since all strings in oracle are literal
             statement = statement.replace("\\\\", "\\");
 
-            statements[x] = statement;
+            statements.set(x, statement);
         }
 
         return statements;
     }
 
-    protected void handleBooleans(String[] statements) {
-        for (int j=0; j<statements.length; j++) {
+    protected void handleBooleans(List<String> statements) {
+        for (int j=0; j<statements.size(); j++) {
             //try start matches
-            statements[j] = statements[j].replaceAll(BOOLEANTRUEMATCH + "\\s*[,]", TRUE + ",");
-            statements[j] = statements[j].replaceAll(BOOLEANFALSEMATCH + "\\s*[,]", FALSE + ",");
+            statements.set(j, statements.get(j).replaceAll(BOOLEANTRUEMATCH + "\\s*[,]", TRUE + ","));
+            statements.set(j, statements.get(j).replaceAll(BOOLEANFALSEMATCH + "\\s*[,]", FALSE + ","));
 
 
             //try middle matches
-            statements[j] = statements[j].replaceAll("[,]\\s*" + BOOLEANTRUEMATCH + "\\s*[,]", "," + TRUE + ",");
-            statements[j] = statements[j].replaceAll("[,]\\s*" + BOOLEANFALSEMATCH + "\\s*[,]", "," + FALSE + ",");
+            statements.set(j, statements.get(j).replaceAll("[,]\\s*" + BOOLEANTRUEMATCH + "\\s*[,]", "," + TRUE + ","));
+            statements.set(j, statements.get(j).replaceAll("[,]\\s*" + BOOLEANFALSEMATCH + "\\s*[,]", "," + FALSE + ","));
 
             //try end matches
-            statements[j] = statements[j].replaceAll("[,]\\s*" + BOOLEANTRUEMATCH, "," + TRUE);
-            statements[j] = statements[j].replaceAll("[,]\\s*" + BOOLEANFALSEMATCH, "," + FALSE);
+            statements.set(j, statements.get(j).replaceAll("[,]\\s*" + BOOLEANTRUEMATCH, "," + TRUE));
+            statements.set(j, statements.get(j).replaceAll("[,]\\s*" + BOOLEANFALSEMATCH, "," + FALSE));
 
             //try matches for updates
-            statements[j] = statements[j].replaceAll("[=]\\s*" + BOOLEANTRUEMATCH, "=" + TRUE);
-            statements[j] = statements[j].replaceAll("[=]\\s*" + BOOLEANFALSEMATCH, "=" + FALSE);
+            statements.set(j, statements.get(j).replaceAll("[=]\\s*" + BOOLEANTRUEMATCH, "=" + TRUE));
+            statements.set(j, statements.get(j).replaceAll("[=]\\s*" + BOOLEANFALSEMATCH, "=" + FALSE));
         }
     }
 

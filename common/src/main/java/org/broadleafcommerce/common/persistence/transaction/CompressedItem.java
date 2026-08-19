@@ -17,13 +17,12 @@
  */
 package org.broadleafcommerce.common.persistence.transaction;
 
-import org.springframework.security.crypto.codec.Base64;
-
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.Base64;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -98,7 +97,7 @@ public class CompressedItem {
                 //do nothing
             }
         } else {
-            response = compressed != null ? new String(Base64.encode(compressed)) : "" + "\n";
+            response = compressed != null ? Base64.getEncoder().encodeToString(compressed) : "" + "\n";
         }
         return response;
     }

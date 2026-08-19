@@ -17,10 +17,12 @@
  */
 package org.broadleafcommerce.common.dialect;
 
-import org.hibernate.dialect.PostgreSQL95Dialect;
-import org.hibernate.type.descriptor.sql.SqlTypeDescriptor;
-
-import java.sql.Types;
+import org.hibernate.boot.model.TypeContributions;
+import org.hibernate.dialect.PostgreSQLDialect;
+import org.hibernate.engine.jdbc.dialect.spi.DialectResolutionInfo;
+import org.hibernate.service.ServiceRegistry;
+import org.hibernate.type.SqlTypes;
+import org.hibernate.type.descriptor.jdbc.ClobJdbcType;
 
 /**
  * This custom dialect will treat all Clob types as if they contain a string instead of an OID.
@@ -28,20 +30,28 @@ import java.sql.Types;
  * https://github.com/hibernate/hibernate-orm/wiki/Migration-Guide---5.2#changes-to-how-clob-values-are-processed-using-postgresql81dialect-and-its-subclasses
  *
  */
-public class BroadleafPostgreSQLDialect extends PostgreSQL95Dialect {
+public class BroadleafPostgreSQLDialect extends PostgreSQLDialect {
 
     public BroadleafPostgreSQLDialect() {
         super();
-        registerColumnType(Types.CLOB, "text");
+    }
+
+    public BroadleafPostgreSQLDialect(DialectResolutionInfo info) {
+        super(info);
     }
 
     @Override
-    public SqlTypeDescriptor getSqlTypeDescriptorOverride(int sqlCode) {
-        if (sqlCode == Types.CLOB) {
-            return new PostgreSQLClobTypeDescriptor();
+    protected String columnType(int sqlTypeCode) {
+        if (sqlTypeCode == SqlTypes.CLOB) {
+            return "text";
         }
+        return super.columnType(sqlTypeCode);
+    }
 
-        return super.getSqlTypeDescriptorOverride(sqlCode);
+    @Override
+    public void contributeTypes(TypeContributions typeContributions, ServiceRegistry serviceRegistry) {
+        super.contributeTypes(typeContributions, serviceRegistry);
+        typeContributions.getTypeConfiguration().getJdbcTypeRegistry().addDescriptor(ClobJdbcType.MATERIALIZED);
     }
 
 }

@@ -18,6 +18,7 @@
 package org.broadleafcommerce.common.web.boot.support;
 
 import org.apache.commons.logging.LogFactory;
+import org.springframework.boot.context.logging.LoggingApplicationListener;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.web.context.ContextLoaderListener;
 
@@ -29,7 +30,8 @@ import jakarta.servlet.ServletException;
  * establishes its own delegate {@link ContextLoaderListener} that closes the Spring ApplicationContext we want
  * to disable the fact that Spring Boot tries to add a {@link ContextLoaderListener}.
  * <p>
- * SPRING-UPGRADE-CHECK
+ * SPRING-UPGRADE-CHECK: The only intentional deviation from Boot's implementation is skipping
+ * the ContextLoaderListener registration.
  *
  * @author Phillip Verheyden (phillipuniverse)
  */
@@ -38,6 +40,7 @@ public abstract class BroadleafBootServletContextInitializer extends SpringBootS
     @Override
     public void onStartup(ServletContext servletContext) throws ServletException {
         this.logger = LogFactory.getLog(getClass());
+        servletContext.setAttribute(LoggingApplicationListener.REGISTER_SHUTDOWN_HOOK_PROPERTY, false);
         createRootApplicationContext(servletContext);
     }
 

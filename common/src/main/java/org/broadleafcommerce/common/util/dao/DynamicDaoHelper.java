@@ -39,7 +39,7 @@ public interface DynamicDaoHelper {
      * Retrieve information about the id property for the entity class and the data type of that property. This will
      * return a Map containing two members. The first will be keyed with the String "name" and will be the name of
      * the id property on the entity class. The second will be keyed with the String "type" and will be the Hibernate
-     * {@link Type} instance for the property (e.g. {@link org.hibernate.type.LongType}).
+     * {@link Type} instance for the property (e.g. {@link org.hibernate.type.BasicTypeReference}).
      *
      * @param entityClass
      * @param entityManager

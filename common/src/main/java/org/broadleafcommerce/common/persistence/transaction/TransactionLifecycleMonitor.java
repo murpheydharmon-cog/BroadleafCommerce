@@ -29,7 +29,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.orm.jpa.EntityManagerHolder;
-import org.springframework.security.crypto.codec.Base64;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.DefaultTransactionStatus;
@@ -40,6 +39,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -307,7 +307,7 @@ public class TransactionLifecycleMonitor implements BroadleafApplicationListener
         }
         fixed = fixed.trim();
 
-        return CompressedItem.decompress(Base64.decode(fixed.getBytes()));
+        return CompressedItem.decompress(Base64.getMimeDecoder().decode(fixed.getBytes()));
     }
 
     public long getLoggingThreshold() {

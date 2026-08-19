@@ -216,7 +216,7 @@ public class CustomerImpl implements Customer, AdminMainEntity, Previewable, Cus
     @Cascade(value = {org.hibernate.annotations.CascadeType.ALL,
             org.hibernate.annotations.CascadeType.DELETE_ORPHAN})
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blCustomerElements")
-    @SQLRestriction(clause = "archived != 'Y'")
+    @SQLRestriction("archived != 'Y'")
     @AdminPresentationCollection(friendlyName = "CustomerImpl_Customer_Addresses",
             group = GroupName.ContactInfo, order = FieldOrder.ADDRESSES,
             addType = AddMethodType.PERSIST)

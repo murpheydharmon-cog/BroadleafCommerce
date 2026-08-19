@@ -166,7 +166,7 @@ public class OrderPaymentImpl implements OrderPayment, CurrencyCodeIdentifiable 
 
     @OneToMany(mappedBy = "orderPayment", targetEntity = PaymentTransactionImpl.class,
             cascade = {CascadeType.ALL}, orphanRemoval = true)
-    @SQLRestriction(clause = "archived != 'Y'")
+    @SQLRestriction("archived != 'Y'")
     @AdminPresentationCollection(friendlyName = "OrderPaymentImpl_Details",
             tab = Presentation.Tab.Name.Log, tabOrder = Presentation.Tab.Order.Log)
     protected List<PaymentTransaction> transactions = new ArrayList<PaymentTransaction>();

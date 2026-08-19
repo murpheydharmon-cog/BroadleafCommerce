@@ -106,7 +106,7 @@ public class IndexFieldImpl implements IndexField, Serializable, IndexFieldAdmin
     @OneToMany(mappedBy = "indexField", targetEntity = IndexFieldTypeImpl.class, cascade = CascadeType.ALL)
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "blSearchElements")
     @BatchSize(size = 50)
-    @SQLRestriction(clause = "(ARCHIVED != 'Y' OR ARCHIVED IS NULL)")
+    @SQLRestriction("(ARCHIVED != 'Y' OR ARCHIVED IS NULL)")
     @AdminPresentationCollection(friendlyName = "IndexFieldImpl_fieldTypes", order = 1000)
     protected List<IndexFieldType> fieldTypes = new ArrayList<>();
 

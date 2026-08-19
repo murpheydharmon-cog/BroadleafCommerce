@@ -46,7 +46,7 @@ public class BroadleafHibernateEnhancingClassTransformerImpl extends EnhancingCl
             Class<?> classBeingRedefined,
             ProtectionDomain protectionDomain,
             byte[] classfileBuffer
-    ) {
+    ) throws TransformerException {
         String convertedClassName = className.replace('/', '.');
         boolean isValidPattern = true;
         List<DirectCopyIgnorePattern> matchedPatterns = new ArrayList<DirectCopyIgnorePattern>();
@@ -68,11 +68,7 @@ public class BroadleafHibernateEnhancingClassTransformerImpl extends EnhancingCl
         }
 
         if (isValidPattern) {
-            try {
-                return super.transform(loader, className, classBeingRedefined, protectionDomain, classfileBuffer);
-            } catch (TransformerException e) {
-                throw new RuntimeException(e);
-            }
+            return super.transform(loader, className, classBeingRedefined, protectionDomain, classfileBuffer);
         }
         return null;
     }

@@ -24,6 +24,7 @@ import org.springframework.beans.factory.config.ConfigurableBeanFactory;
 
 import java.security.ProtectionDomain;
 
+import jakarta.persistence.spi.TransformerException;
 
 /**
  * Based on a Spring property value resolving to a boolean, this ClassTransformer will optionally perform
@@ -63,7 +64,7 @@ public class OptionalDirectCopyClassTransformer extends DirectCopyClassTransform
             Class<?> classBeingRedefined,
             ProtectionDomain protectionDomain,
             byte[] classfileBuffer
-    ) {
+    ) throws TransformerException {
 
         Boolean shouldProceed;
         try {

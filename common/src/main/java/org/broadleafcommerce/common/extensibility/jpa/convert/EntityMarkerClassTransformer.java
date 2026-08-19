@@ -36,6 +36,7 @@ import jakarta.annotation.Resource;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Entity;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.spi.TransformerException;
 import javassist.bytecode.AnnotationsAttribute;
 import javassist.bytecode.ClassFile;
 import javassist.bytecode.annotation.Annotation;
@@ -69,7 +70,7 @@ public class EntityMarkerClassTransformer extends AbstractClassTransformer imple
             Class<?> classBeingRedefined,
             ProtectionDomain protectionDomain,
             byte[] classfileBuffer
-    ) {
+    ) throws TransformerException {
         // Lambdas and anonymous methods in Java 8 do not have a class name defined and so no transformation should be done
         if (className == null) {
             return null;
@@ -102,7 +103,7 @@ public class EntityMarkerClassTransformer extends AbstractClassTransformer imple
             }
         } catch (Exception e) {
             LOG.error("An error has occurred ", e);
-            throw new RuntimeException("Unable to mark " + convertedClassName + " as transformed.", e);
+            throw new TransformerException("Unable to mark " + convertedClassName + " as transformed.", e);
         }
 
         // We don't need to transform anything, so we'll return null

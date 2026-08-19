@@ -103,22 +103,23 @@ public class IdOverrideTableGenerator extends TableGenerator {
 
     @Override
     public void configure(Type type, Properties params, ServiceRegistry registry) throws MappingException {
-        params.putIfAbsent("table_name", "SEQUENCE_GENERATOR");
-        params.putIfAbsent("segment_column_name", DEFAULT_SEGMENT_COLUMN_NAME);
-        params.putIfAbsent("value_column_name", DEFAULT_VALUE_COLUMN_NAME);
-        params.putIfAbsent("increment_size", DEFAULT_INCREMENT_SIZE);
+        setDefaultParameters(params);
         super.configure(type, params, registry);
         entityName = (String) params.get(ENTITY_NAME_PARAM);
     }
 
     @Override
     public void configure(GeneratorCreationContext creationContext, Properties params) throws MappingException {
-        params.putIfAbsent("table_name", "SEQUENCE_GENERATOR");
+        setDefaultParameters(params);
+        super.configure(creationContext, params);
+        entityName = (String) params.get(ENTITY_NAME_PARAM);
+    }
+
+    private static void setDefaultParameters(Properties params) {
+        params.putIfAbsent("table_name", DEFAULT_TABLE_NAME);
         params.putIfAbsent("segment_column_name", DEFAULT_SEGMENT_COLUMN_NAME);
         params.putIfAbsent("value_column_name", DEFAULT_VALUE_COLUMN_NAME);
         params.putIfAbsent("increment_size", DEFAULT_INCREMENT_SIZE);
-        super.configure(creationContext, params);
-        entityName = (String) params.get(ENTITY_NAME_PARAM);
     }
 
     public String getEntityName() {
